@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mahakavi Bharathi — Literary & Historical AI Companion</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display, Plus Jakarta Sans, and Noto Serif Tamil -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Marked.js for clean Markdown parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            tamil: ['"Noto Serif Tamil"', 'serif'],
+          },
+          colors: {
+            parchment: {
+              bg: '#FAF6EE',
+              surface: '#F2EBDD',
+              card: '#FFFFFF',
+              ink: '#1F1916',
+              muted: '#5C524A',
+              border: '#E2D8C5',
+            },
+            night: {
+              bg: '#12100E',
+              surface: '#1B1815',
+              ink: '#F3EDE2',
+              muted: '#B5AAA0',
+              border: '#2E2823',
+            },
+            crimson: {
+              light: '#8B1E1E',
+              dark: '#D85A4A',
+            },
+            gold: {
+              light: '#C58F28',
+              dark: '#E0A83B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Strict SVG sizing guard so no inline SVG ever scales unbounded */
+    svg {
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+    }
+
+    body {
+      background-color: #FAF6EE;
+      color: #1F1916;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    html.dark body {
+      background-color: #12100E;
+      color: #F3EDE2;
+    }
+
+    .paper-grain {
+      background-image: radial-gradient(rgba(139, 30, 30, 0.04) 1px, transparent 0);
+      background-size: 22px 22px;
+    }
+
+    html.dark .paper-grain {
+      background-image: radial-gradient(rgba(224, 168, 59, 0.04) 1px, transparent 0);
+      background-size: 22px 22px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 30, 30, 0.22);
+      border-radius: 9999px;
+    }
+    html.dark ::-webkit-scrollbar-thumb {
+      background: rgba(224, 168, 59, 0.24);
+    }
+
+    /* Structured Editorial Typography inside AI Responses */
+    .prose-bharathi h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.02rem;
+      margin-top: 1rem;
+      margin-bottom: 0.45rem;
+      padding-bottom: 0.22rem;
+      border-bottom: 1px solid #E2D8C5;
+      color: #8B1E1E;
+    }
+    html.dark .prose-bharathi h3 {
+      color: #E0A83B;
+      border-bottom-color: #2E2823;
+    }
+    .prose-bharathi p {
+      margin-bottom: 0.65rem;
+      line-height: 1.68;
+      font-size: 0.92rem;
+    }
+    .prose-bharathi p:last-child {
+      margin-bottom: 0;
+    }
+    .prose-bharathi ul {
+      list-style: none;
+      margin: 0.4rem 0 0.85rem 0;
+      padding: 0;
+    }
+    .prose-bharathi ul > li {
+      position: relative;
+      padding-left: 1.25rem;
+      margin-bottom: 0.45rem;
+      line-height: 1.62;
+      font-size: 0.91rem;
+    }
+    .prose-bharathi ul > li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      top: 0.05rem;
+      font-size: 0.72rem;
+      color: #8B1E1E;
+    }
+    html.dark .prose-bharathi ul > li::before {
+      color: #E0A83B;
+    }
+    .prose-bharathi strong {
+      font-weight: 700;
+      color: #8B1E1E;
+    }
+    html.dark .prose-bharathi strong {
+      color: #E0A83B;
+    }
+    .prose-bharathi blockquote {
+      margin: 0.8rem 0;
+      padding: 0.75rem 1rem;
+      border-left: 3px solid #8B1E1E;
+      background-color: #F2EBDD;
+      border-radius: 0 0.75rem 0.75rem 0;
+      font-family: 'Noto Serif Tamil', 'Playfair Display', serif;
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+    html.dark .prose-bharathi blockquote {
+      border-left-color: #E0A83B;
+      background-color: #1B1815;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-enter {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+
+<body class="paper-grain h-screen overflow-hidden flex flex-col">
+
+  <!-- =======================================================================
+       1. TOP HEADER BAR
+  ======================================================================== -->
+  <header class="shrink-0 bg-[#F2EBDD]/95 dark:bg-[#1B1815]/95 backdrop-blur-md border-b border-[#E2D8C5] dark:border-[#2E2823] z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+
+      <!-- Left: 44x44 Bharathiyar Emblem + Title + 1882-1921 Pill + Subtitle -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-[#8B1E1E] dark:bg-[#12100E] border border-[#C58F28]/60 dark:border-[#E0A83B]/50 flex items-center justify-center shrink-0">
+          <svg width="44" height="44" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Bharathiyar Emblem">
+            <!-- Quill accents -->
+            <path d="M12 48C14.5 39.5 17 34 21 30" stroke="#E0A83B" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M52 48C49.5 39.5 47 34 43 30" stroke="#E0A83B" stroke-width="1.5" stroke-linecap="round" />
+            <!-- Mundasu turban -->
+            <path d="M16 26C16 15.5 23 9 32 9C41 9 48 15.5 48 26C43.5 23.4 38 22 32 22C26 22 20.5 23.4 16 26Z" fill="#FAF6EE" />
+            <path d="M19 21.5C24.5 16.8 33.5 14.5 44.5 19" stroke="#C58F28" stroke-width="1.8" stroke-linecap="round" />
+            <!-- Tilak -->
+            <circle cx="32" cy="29.5" r="2" fill="#E0A83B" />
+            <!-- Handlebar mustache -->
+            <path d="M32 40.5C29 38 23.2 38 19.2 42C17.2 44 15.2 43.5 14.2 41.5C15.8 46 20.6 47 25 44.6C28 43 30.5 42.2 32 42.2C33.5 42.2 36 43 39 44.6C43.4 47 48.2 46 49.8 41.5C48.8 43.5 46.8 44 44.8 42C40.8 38 35 38 32 40.5Z" fill="#FAF6EE" />
+            <!-- Bottom quill nib -->
+            <path d="M32 49L29.8 53.5L32 56.8L34.2 53.5L32 49Z" fill="#E0A83B" />
+          </svg>
+        </div>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="ui-brand-title" class="font-serif text-lg sm:text-xl font-bold tracking-tight text-[#1F1916] dark:text-[#F3EDE2] truncate">
+              Mahakavi Bharathi
+            </h1>
+            <span class="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#8B1E1E]/10 dark:bg-[#E0A83B]/15 text-[#8B1E1E] dark:text-[#E0A83B] border border-[#8B1E1E]/20 dark:border-[#E0A83B]/30 shrink-0">
+              1882 – 1921
+            </span>
+          </div>
+          <p id="ui-brand-subtitle" class="text-xs text-[#5C524A] dark:text-[#B5AAA0] truncate">
+            Literary &amp; Historical AI Companion
+          </p>
+        </div>
+      </div>
+
+      <!-- Center: Persona Segmented Toggle -->
+      <div class="flex items-center bg-[#FAF6EE] dark:bg-[#12100E] p-1 rounded-2xl border border-[#E2D8C5] dark:border-[#2E2823]">
+        <button id="mode-scholar" type="button" onclick="setPersonaMode('scholar')"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition bg-[#FFFFFF] dark:bg-[#1B1815] text-[#8B1E1E] dark:text-[#E0A83B] border border-[#E2D8C5] dark:border-[#2E2823]">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+          <span id="ui-mode-scholar">Literary Scholar</span>
+        </button>
+
+        <button id="mode-mahakavi" type="button" onclick="setPersonaMode('mahakavi')"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition text-[#5C524A] dark:text-[#B5AAA0] hover:text-[#1F1916] dark:hover:text-[#F3EDE2]">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0">
+            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+            <line x1="16" y1="8" x2="2" y2="22" />
+            <line x1="17.5" y1="15" x2="9" y2="15" />
+          </svg>
+          <span id="ui-mode-mahakavi">Mahakavi Persona</span>
+        </button>
+      </div>
+
+      <!-- Right: Archives, Export Notes, Menu Language ('தமிழ்' / 'EN'), Theme (Sun/Moon) -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" onclick="toggleArchiveDrawer()"
+                class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-[#E2D8C5] dark:border-[#2E2823] bg-[#FFFFFF] dark:bg-[#1B1815] text-[#1F1916] dark:text-[#F3EDE2] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-[#8B1E1E] dark:text-[#E0A83B] shrink-0">
+            <path d="m16 6 4 14" />
+            <path d="M12 6v14" />
+            <path d="M8 8v12" />
+            <path d="M4 4v16" />
+          </svg>
+          <span id="ui-btn-archives">Archives</span>
+        </button>
+
+        <button type="button" onclick="exportStudyNotes()"
+                class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-[#E2D8C5] dark:border-[#2E2823] bg-[#FFFFFF] dark:bg-[#1B1815] text-[#1F1916] dark:text-[#F3EDE2] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-[#8B1E1E] dark:text-[#E0A83B] shrink-0">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span id="ui-btn-export" class="hidden sm:inline">Export Notes</span>
+        </button>
+
+        <!-- Menu Language Toggle Button ('தமிழ்' / 'EN') -->
+        <button id="lang-toggle-btn" type="button" onclick="toggleMenuLanguage()"
+                class="px-3 py-2 rounded-xl text-xs font-semibold border border-[#E2D8C5] dark:border-[#2E2823] bg-[#FFFFFF] dark:bg-[#1B1815] text-[#8B1E1E] dark:text-[#E0A83B] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition shrink-0"
+                title="Switch Menu & AI Response Language">
+          தமிழ்
+        </button>
+
+        <!-- Theme Toggle Button (Sun / Moon) -->
+        <button type="button" onclick="toggleTheme()"
+                class="p-2 rounded-xl border border-[#E2D8C5] dark:border-[#2E2823] bg-[#FFFFFF] dark:bg-[#1B1815] text-[#1F1916] dark:text-[#F3EDE2] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition shrink-0"
+                title="Toggle Light / Dark Theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px] text-[#5C524A] block dark:hidden">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px] text-[#E0A83B] hidden dark:block">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" /><path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" /><path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       2. ROTATING VERSE BANNER
+  ======================================================================== -->
+  <div class="shrink-0 bg-[#F2EBDD] dark:bg-[#1B1815] border-b border-[#E2D8C5] dark:border-[#2E2823]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-md bg-[#8B1E1E]/10 dark:bg-[#E0A83B]/15 text-[#8B1E1E] dark:text-[#E0A83B]">
+          ✦
+        </span>
+        <div class="min-w-0 flex flex-col sm:flex-row sm:items-baseline sm:gap-2 truncate">
+          <span id="banner-tamil" class="font-tamil font-semibold text-xs sm:text-sm text-[#8B1E1E] dark:text-[#E0A83B] truncate">
+            அச்சமில்லை அச்சமில்லை அச்சமென்ப தில்லையே!
+          </span>
+          <span id="banner-translit" class="hidden md:inline text-xs italic text-[#5C524A] dark:text-[#B5AAA0] shrink-0">
+            (Achamillai achamillai achamenba thillaiye!)
+          </span>
+          <span id="banner-english" class="text-xs text-[#1F1916] dark:text-[#F3EDE2] truncate">
+            — “No fear, no fear, there is no such thing as fear!”
+          </span>
+        </div>
+      </div>
+
+      <button type="button" onclick="cycleFeaturedQuote()"
+              class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] text-[#8B1E1E] dark:text-[#E0A83B] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+        <span id="ui-next-verse">Next Verse</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+          <path d="M16 16h5v5" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       3. MAIN WORKSPACE: CHAT FEED + COLLAPSIBLE ARCHIVES DRAWER
+  ======================================================================== -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <main class="flex-1 flex flex-col min-w-0 h-full">
+      <div id="chat-feed" class="flex-1 overflow-y-auto px-4 sm:px-6 py-5 space-y-5">
+
+        <!-- Hero Welcome & Portrait Card (~110px x 124px Portrait Frame + 6 Starter Cards) -->
+        <section class="max-w-4xl mx-auto rounded-3xl bg-[#FFFFFF] dark:bg-[#1B1815] border border-[#E2D8C5] dark:border-[#2E2823] p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+
+            <!-- Framed ~110px x 124px Archival-Style Portrait of Subramania Bharathiyar -->
+            <div class="w-[110px] h-[124px] rounded-2xl bg-[#F2EBDD] dark:bg-[#12100E] border-2 border-[#C58F28]/70 dark:border-[#E0A83B]/60 p-1.5 shrink-0 flex flex-col items-center justify-between overflow-hidden">
+              <svg width="72" height="72" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mahakavi Subramania Bharathiyar Portrait" class="w-[72px] h-[72px] mt-1">
+                <!-- Archival Backdrop Circle -->
+                <circle cx="40" cy="40" r="36" fill="#FAF6EE" stroke="#C58F28" stroke-width="1.5" />
+                <!-- Shoulders & Angavastram / Shawl -->
+                <path d="M18 71C20 59 29 54 40 54C51 54 60 59 62 71" fill="#8B1E1E" opacity="0.16" />
+                <path d="M22 68C26 60 33 57 40 57C47 57 54 60 58 68" stroke="#8B1E1E" stroke-width="2" stroke-linecap="round" />
+                <!-- Face Outline -->
+                <ellipse cx="40" cy="41" rx="13" ry="15.5" fill="#F2EBDD" stroke="#1F1916" stroke-width="1.6" />
+                <!-- Iconic Mundasu (White Turban) -->
+                <path d="M23 31C23 18.5 30.5 11.5 40 11.5C49.5 11.5 57 18.5 57 31C51.5 28 46 26.8 40 26.8C34 26.8 28.5 28 23 31Z" fill="#1F1916" />
+                <path d="M25.5 26C31.5 20.5 42 18 54 23.5" stroke="#C58F28" stroke-width="1.8" stroke-linecap="round" />
+                <!-- Tilak -->
+                <circle cx="40" cy="33" r="1.8" fill="#8B1E1E" />
+                <!-- Eyes -->
+                <circle cx="35.5" cy="39.5" r="1.4" fill="#1F1916" />
+                <circle cx="44.5" cy="39.5" r="1.4" fill="#1F1916" />
+                <!-- Signature Twirled Handlebar Mustache -->
+                <path d="M40 46.5C37.2 44.3 32.2 44.3 28.8 47.8C27 49.5 25.3 49 24.5 47.3C25.8 51.2 30 52 33.8 50C36.5 48.6 38.6 47.8 40 47.8C41.4 47.8 43.5 48.6 46.2 50C50 52 54.2 51.2 55.5 47.3C54.7 49 53 49.5 51.2 47.8C47.8 44.3 42.8 44.3 40 46.5Z" fill="#1F1916" />
+              </svg>
+              <span class="text-[10px] font-serif font-bold tracking-wide text-[#8B1E1E] dark:text-[#E0A83B] pb-0.5">
+                BHARATHI
+              </span>
+            </div>
+
+            <!-- Headline & Description -->
+            <div class="flex-1 min-w-0 space-y-2">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F2EBDD] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] text-[11px] font-semibold text-[#8B1E1E] dark:text-[#E0A83B]">
+                <span>✦</span>
+                <span id="ui-hero-badge">Literary Scholar • Structured Bulleted Insights</span>
+              </div>
+              <h2 id="ui-hero-title" class="font-serif text-2xl sm:text-3xl font-bold text-[#1F1916] dark:text-[#F3EDE2] leading-tight">
+                Chronicles of <span class="text-[#8B1E1E] dark:text-[#E0A83B] italic">Mahakavi Subramania Bharathi</span>
+              </h2>
+              <p id="ui-hero-desc" class="text-sm text-[#5C524A] dark:text-[#B5AAA0] leading-relaxed">
+                Explore the life, revolutionary poetry, fearless journalism, and timeless philosophy of Subramania Bharathiyar with structured bulleted answers and authentic Tamil verses.
+              </p>
+            </div>
+          </div>
+
+          <!-- 6 Theme Starter Cards -->
+          <div class="mt-5 pt-4 border-t border-[#E2D8C5] dark:border-[#2E2823]">
+            <p id="ui-starter-label" class="text-[11px] uppercase tracking-wider font-semibold text-[#5C524A] dark:text-[#B5AAA0] mb-2.5">
+              Begin an Inquiry — Select a Theme
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <button type="button" onclick="sendSuggestedPrompt('Provide a structured biography of Subramania Bharathiyar from his childhood in Ettayapuram to his ten-year exile in Puducherry and final years in Triplicane.')"
+                      class="text-left text-xs px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition flex items-center gap-2">
+                <span class="text-[#8B1E1E] dark:text-[#E0A83B] shrink-0">✦</span>
+                <span id="starter-1" class="font-medium text-[#1F1916] dark:text-[#F3EDE2]">Biography: Life &amp; Exile</span>
+              </button>
+
+              <button type="button" onclick="sendSuggestedPrompt('Analyze Bharathiyar\'s greatest poetic works—Panchali Sabatham, Kannan Paattu, Kuyil Paattu, and Desiya Geethangal—and his poetic style.')"
+                      class="text-left text-xs px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition flex items-center gap-2">
+                <span class="text-[#8B1E1E] dark:text-[#E0A83B] shrink-0">✦</span>
+                <span id="starter-2" class="font-medium text-[#1F1916] dark:text-[#F3EDE2]">Poetry: Masterpieces &amp; Style</span>
+              </button>
+
+              <button type="button" onclick="sendSuggestedPrompt('Explain Bharathiyar\'s radical vision of Pudhumai Penn (Modern Woman), gender equality, and women\'s education.')"
+                      class="text-left text-xs px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition flex items-center gap-2">
+                <span class="text-[#8B1E1E] dark:text-[#E0A83B] shrink-0">✦</span>
+                <span id="starter-3" class="font-medium text-[#1F1916] dark:text-[#F3EDE2]">Feminism: Pudhumai Penn</span>
+              </button>
+
+              <button type="button" onclick="sendSuggestedPrompt('How did Bharathiyar use journalism through Swadesamitran, India, and Bala Bharatham during the Indian freedom struggle?')"
+                      class="text-left text-xs px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition flex items-center gap-2">
+                <span class="text-[#8B1E1E] dark:text-[#E0A83B] shrink-0">✦</span>
+                <span id="starter-4" class="font-medium text-[#1F1916] dark:text-[#F3EDE2]">Journalism: Freedom Struggle</span>
+              </button>
+
+              <button type="button" onclick="sendSuggestedPrompt('Explore Bharathiyar\'s spiritual philosophy, Shakti and Kannan devotion, Vedanta, and his rejection of caste discrimination.')"
+                      class="text-left text-xs px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition flex items-center gap-2">
+                <span class="text-[#8B1E1E] dark:text-[#E0A83B] shrink-0">✦</span>
+                <span id="starter-5" class="font-medium text-[#1F1916] dark:text-[#F3EDE2]">Philosophy: Vedanta &amp; Anti-Caste</span>
+              </button>
+
+              <button type="button" onclick="sendSuggestedPrompt('How did Bharathiyar lead the modern Tamil literary renaissance through Vachana Kavithai, accessible prose, and music?')"
+                      class="text-left text-xs px-3.5 py-2.5 rounded-xl bg-[#FAF6EE] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition flex items-center gap-2">
+                <span class="text-[#8B1E1E] dark:text-[#E0A83B] shrink-0">✦</span>
+                <span id="starter-6" class="font-medium text-[#1F1916] dark:text-[#F3EDE2]">Tamil Renaissance: Literary Modernism</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic Chat Messages -->
+        <div id="messages-list" class="max-w-4xl mx-auto space-y-5"></div>
+
+        <!-- Thinking Indicator -->
+        <div id="typing-indicator" class="hidden max-w-4xl mx-auto">
+          <div class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#FFFFFF] dark:bg-[#1B1815] border border-[#E2D8C5] dark:border-[#2E2823] text-xs font-medium text-[#5C524A] dark:text-[#B5AAA0]">
+            <span class="text-[#8B1E1E] dark:text-[#E0A83B] animate-pulse">✦</span>
+            <span id="ui-typing-text">Composing structured literary notes...</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Input Bar -->
+      <div class="shrink-0 bg-[#F2EBDD]/95 dark:bg-[#1B1815]/95 backdrop-blur-md border-t border-[#E2D8C5] dark:border-[#2E2823] px-4 sm:px-6 py-3">
+        <form id="chat-form" onsubmit="handleFormSubmit(event)" class="max-w-4xl mx-auto flex items-end gap-2.5">
+          <textarea
+            id="user-input"
+            rows="1"
+            placeholder="Ask anything about Mahakavi Bharathiyar's life, poetry, journalism, or philosophy..."
+            onkeydown="handleInputKeydown(event)"
+            oninput="autoResizeTextarea(this)"
+            class="flex-1 resize-none rounded-2xl bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] focus:border-[#8B1E1E] dark:focus:border-[#E0A83B] focus:outline-none px-4 py-3 text-sm text-[#1F1916] dark:text-[#F3EDE2] placeholder-[#5C524A]/70 dark:placeholder-[#B5AAA0]/70 max-h-32 transition"
+          ></textarea>
+          <button
+            id="send-btn"
+            type="submit"
+            class="shrink-0 px-4 sm:px-5 py-3 rounded-2xl bg-[#8B1E1E] dark:bg-[#E0A83B] text-white dark:text-[#12100E] font-semibold text-sm flex items-center gap-2 hover:opacity-95 transition disabled:opacity-50"
+          >
+            <span id="ui-btn-inquire">Inquire</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0">
+              <path d="m22 2-7 20-4-9-9-4Z" />
+              <path d="M22 2 11 13" />
+            </svg>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- =====================================================================
+         4. COLLAPSIBLE ARCHIVES DRAWER (3 TABS: TIMELINE, MAJOR WORKS, VERSES)
+    ====================================================================== -->
+    <aside id="archives-drawer"
+           class="fixed lg:static inset-y-0 right-0 z-40 w-80 sm:w-96 bg-[#F2EBDD] dark:bg-[#1B1815] border-l border-[#E2D8C5] dark:border-[#2E2823] flex flex-col transform translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+
+      <div class="px-4 py-3.5 border-b border-[#E2D8C5] dark:border-[#2E2823] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-[#8B1E1E] dark:text-[#E0A83B] text-sm font-bold">✦</span>
+          <h3 id="ui-drawer-title" class="font-serif font-bold text-base text-[#1F1916] dark:text-[#F3EDE2]">
+            Bharathi Archives
+          </h3>
+        </div>
+        <button type="button" onclick="toggleArchiveDrawer()"
+                class="p-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] text-[#5C524A] dark:text-[#B5AAA0] hover:text-[#1F1916] dark:hover:text-[#F3EDE2] transition"
+                aria-label="Close Archives">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+            <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 3 Tabs -->
+      <div class="grid grid-cols-3 gap-1 p-1.5 border-b border-[#E2D8C5] dark:border-[#2E2823] bg-[#FAF6EE] dark:bg-[#12100E] text-xs font-semibold">
+        <button id="tab-timeline" type="button" onclick="switchArchiveTab('timeline')"
+                class="py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#1B1815] text-[#8B1E1E] dark:text-[#E0A83B] border border-[#E2D8C5] dark:border-[#2E2823] transition">
+          Timeline
+        </button>
+        <button id="tab-works" type="button" onclick="switchArchiveTab('works')"
+                class="py-2 rounded-xl text-[#5C524A] dark:text-[#B5AAA0] hover:text-[#1F1916] dark:hover:text-[#F3EDE2] transition">
+          Major Works
+        </button>
+        <button id="tab-verses" type="button" onclick="switchArchiveTab('verses')"
+                class="py-2 rounded-xl text-[#5C524A] dark:text-[#B5AAA0] hover:text-[#1F1916] dark:hover:text-[#F3EDE2] transition">
+          Famous Verses
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-3">
+
+        <!-- Tab 1: Timeline (1882 - 1921) -->
+        <div id="archive-content-timeline" class="space-y-2.5">
+          <button type="button" onclick="triggerArchiveQuery('Tell me about Bharathiyar\'s birth in Ettayapuram on December 11, 1882, and how he received the title Bharathi at age 11.')"
+                  class="w-full text-left p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+            <span class="text-[11px] font-bold text-[#8B1E1E] dark:text-[#E0A83B]">1882 – 1893 • Ettayapuram</span>
+            <h4 class="font-serif font-semibold text-sm text-[#1F1916] dark:text-[#F3EDE2] mt-0.5">Birth &amp; Title of "Bharathi"</h4>
+            <p class="text-xs text-[#5C524A] dark:text-[#B5AAA0] mt-1">Born in Ettayapuram; honored with the title "Bharathi" at age 11.</p>
+          </button>
+
+          <button type="button" onclick="triggerArchiveQuery('How did Bharathiyar\'s years in Varanasi (Kashi) from 1898 to 1902 shape his knowledge and iconic turban and mustache?')"
+                  class="w-full text-left p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+            <span class="text-[11px] font-bold text-[#8B1E1E] dark:text-[#E0A83B]">1898 – 1902 • Varanasi (Kashi)</span>
+            <h4 class="font-serif font-semibold text-sm text-[#1F1916] dark:text-[#F3EDE2] mt-0.5">Years in Kashi</h4>
+            <p class="text-xs text-[#5C524A] dark:text-[#B5AAA0] mt-1">Studied Sanskrit, Hindi &amp; English; adopted his iconic mundasu &amp; mustache.</p>
+          </button>
+
+          <button type="button" onclick="triggerArchiveQuery('Describe Bharathiyar\'s journalism in Madras (1904–1908) with Swadesamitran and India, and his meeting with Sister Nivedita.')"
+                  class="w-full text-left p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+            <span class="text-[11px] font-bold text-[#8B1E1E] dark:text-[#E0A83B]">1904 – 1908 • Madras</span>
+            <h4 class="font-serif font-semibold text-sm text-[#1F1916] dark:text-[#F3EDE2] mt-0.5">Journalism &amp; Sister Nivedita</h4>
+            <p class="text-xs text-[#5C524A] dark:text-[#B5AAA0] mt-1">Edited Swadesamitran &amp; India; inspired by Sister Nivedita on women's rights.</p>
+          </button>
+
+          <button type="button" onclick="triggerArchiveQuery('Detail Bharathiyar\'s 10-year exile in Puducherry (1908–1918), his association with Sri Aurobindo and V.V.S. Aiyar, and his masterpieces.')"
+                  class="w-full text-left p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+            <span class="text-[11px] font-bold text-[#8B1E1E] dark:text-[#E0A83B]">1908 – 1918 • Puducherry Exile</span>
+            <h4 class="font-serif font-semibold text-sm text-[#1F1916] dark:text-[#F3EDE2] mt-0.5">Decade of Poetic Creation</h4>
+            <p class="text-xs text-[#5C524A] dark:text-[#B5AAA0] mt-1">Composed Panchali Sabatham, Kannan Paattu, and Kuyil Paattu in exile.</p>
+          </button>
+
+          <button type="button" onclick="triggerArchiveQuery('Tell me about Bharathiyar\'s meeting with Mahatma Gandhi in 1919 and his final years in Triplicane until September 11, 1921.')"
+                  class="w-full text-left p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+            <span class="text-[11px] font-bold text-[#8B1E1E] dark:text-[#E0A83B]">1919 – 1921 • Madras</span>
+            <h4 class="font-serif font-semibold text-sm text-[#1F1916] dark:text-[#F3EDE2] mt-0.5">Meeting Gandhi &amp; Final Years</h4>
+            <p class="text-xs text-[#5C524A] dark:text-[#B5AAA0] mt-1">Met Mahatma Gandhi in 1919; passed away in Triplicane on Sept 11, 1921.</p>
+          </button>
+        </div>
+
+        <!-- Tab 2: Major Works -->
+        <div id="archive-content-works" class="hidden space-y-2.5">
+          <button type="button" onclick="triggerArchiveQuery('Provide a structured literary analysis of Panchali Sabatham (The Vow of Panchali) and its patriotic symbolism.')"
+                  class="w-full text-left p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+            <div class="flex items-center justify-between">
+              <h4 class="font-serif font-bold text-sm text-[#8B1E1E] dark:text-[#E0A83B]">Panchali Sabatham</h4>
+              <span class="font-tamil text-xs text-[#5C524A] dark:text-[#B5AAA0]">பாஞ்சாலி சபதம்</span>
+            </div>
+            <p class="text-xs text-[#5C524A] dark:text-[#B5AAA0] mt-1">Dramatic narrative poem linking Draupadi's vow to Mother India's freedom.</p>
+          </button>
+
+          <button type="button" onclick="triggerArchiveQuery('Analyze Kannan Paattu (Songs to Krishna) and how Bharathiyar portrays Krishna through human relationships.')"
+                  class="w-full text-left p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+            <div class="flex items-center justify-between">
+              <h4 class="font-serif font-bold text-sm text-[#8B1E1E] dark:text-[#E0A83B]">Kannan Paattu</h4>
+              <span class="font-tamil text-xs text-[#5C524A] dark:text-[#B5AAA0]">கண்ணன் பாட்டு</span>
+            </div>
+            <p class="text-xs text-[#5C524A] dark:text-[#B5AAA0] mt-1">Lyrical hymns celebrating Krishna as friend, mother, child, lover, and lord.</p>
+          </button>
+
+          <button type="button" onclick="triggerArchiveQuery('Explain the themes, allegory, and poetic beauty of Kuyil Paattu (The Song of the Cuckoo).')"
+                  class="w-full text-left p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+            <div class="flex items-center justify-between">
+              <h4 class="font-serif font-bold text-sm text-[#8B1E1E] dark:text-[#E0A83B]">Kuyil Paattu</h4>
+              <span class="font-tamil text-xs text-[#5C524A] dark:text-[#B5AAA0]">குயில் பாட்டு</span>
+            </div>
+            <p class="text-xs text-[#5C524A] dark:text-[#B5AAA0] mt-1">Allegorical verse exploring love, longing, and philosophical illusion.</p>
+          </button>
+
+          <button type="button" onclick="triggerArchiveQuery('Explore Desiya Geethangal (Nationalist Songs) and their impact on the Indian independence movement.')"
+                  class="w-full text-left p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+            <div class="flex items-center justify-between">
+              <h4 class="font-serif font-bold text-sm text-[#8B1E1E] dark:text-[#E0A83B]">Desiya Geethangal</h4>
+              <span class="font-tamil text-xs text-[#5C524A] dark:text-[#B5AAA0]">தேசிய கீதங்கள்</span>
+            </div>
+            <p class="text-xs text-[#5C524A] dark:text-[#B5AAA0] mt-1">Patriotic songs celebrating freedom, unity, and cultural pride.</p>
+          </button>
+
+          <button type="button" onclick="triggerArchiveQuery('Explain Bharathiyar\'s pioneering work in Vachana Kavithai (Prose Poetry) and modern Tamil free verse.')"
+                  class="w-full text-left p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+            <div class="flex items-center justify-between">
+              <h4 class="font-serif font-bold text-sm text-[#8B1E1E] dark:text-[#E0A83B]">Vachana Kavithai</h4>
+              <span class="font-tamil text-xs text-[#5C524A] dark:text-[#B5AAA0]">வசன கவிதை</span>
+            </div>
+            <p class="text-xs text-[#5C524A] dark:text-[#B5AAA0] mt-1">Early rhythmic prose poetry that paved the way for modern Tamil free verse.</p>
+          </button>
+        </div>
+
+        <!-- Tab 3: Famous Verses -->
+        <div id="archive-content-verses" class="hidden space-y-2.5">
+          <button type="button" onclick="triggerArchiveQuery('Explain the meaning and significance of Bharathiyar\'s verse: யாமறிந்த மொழிகளிலே தமிழ்மொழி போல் இனிதாவது எங்கும் காணோம்.')"
+                  class="w-full text-left p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+            <p class="font-tamil font-semibold text-xs text-[#8B1E1E] dark:text-[#E0A83B] leading-relaxed">
+              “யாமறிந்த மொழிகளிலே தமிழ்மொழி போல் இனிதாவது எங்கும் காணோம்.”
+            </p>
+            <p class="text-xs text-[#5C524A] dark:text-[#B5AAA0] mt-1 italic">
+              “Among all the languages I know, nowhere have I found one as sweet as Tamil.”
+            </p>
+          </button>
+
+          <button type="button" onclick="triggerArchiveQuery('Explain the meaning and context of Bharathiyar\'s verse: அச்சமில்லை அச்சமில்லை அச்சமென்ப தில்லையே.')"
+                  class="w-full text-left p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+            <p class="font-tamil font-semibold text-xs text-[#8B1E1E] dark:text-[#E0A83B] leading-relaxed">
+              “அச்சமில்லை அச்சமில்லை அச்சமென்ப தில்லையே!”
+            </p>
+            <p class="text-xs text-[#5C524A] dark:text-[#B5AAA0] mt-1 italic">
+              “No fear, no fear, there is no such thing as fear!”
+            </p>
+          </button>
+
+          <button type="button" onclick="triggerArchiveQuery('Analyze Bharathiyar\'s verse on women\'s dignity: மாதர் தம்மை இழிவு செய்யும் மடமையைக் கொளுத்துவோம்.')"
+                  class="w-full text-left p-3 rounded-xl bg-[#FFFFFF] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+            <p class="font-tamil font-semibold text-xs text-[#8B1E1E] dark:text-[#E0A83B] leading-relaxed">
+              “மாதர் தம்மை இழிவு செய்யும் மடமையைக் கொளுத்துவோம்!”
+            </p>
+            <p class="text-xs text-[#5C524A] dark:text-[#B5AAA0] mt-1 italic">
+              “Let us burn down the ignorance that degrades women!”
+            </p>
+          </button>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- Mobile Backdrop -->
+    <div id="drawer-backdrop" onclick="toggleArchiveDrawer()" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#1F1916] dark:bg-[#F3EDE2] text-[#FAF6EE] dark:text-[#12100E] text-xs font-medium opacity-0 pointer-events-none transition-opacity duration-200">
+    Copied to clipboard
+  </div>
+
+  <!-- =======================================================================
+       5. APPLICATION SCRIPT: LANGUAGE TOGGLE, AI ENGINE & LOCAL FALLBACK
+  ======================================================================== -->
+  <script>
+    const apiKey = ""; // Injected at runtime if available
+    const GEMINI_MODEL = "gemini-2.5-flash";
+
+    let currentMode = "scholar";   // 'scholar' | 'mahakavi'
+    let currentLang = "en";      // 'en' | 'ta'
+    let isGenerating = false;
+    let currentQuoteIndex = 0;
+    const chatHistory = [];
+
+    const FEATURED_QUOTES = [
+      {
+        tamil: "அச்சமில்லை அச்சமில்லை அச்சமென்ப தில்லையே!",
+        translit: "(Achamillai achamillai achamenba thillaiye!)",
+        english: "— “No fear, no fear, there is no such thing as fear!”"
+      },
+      {
+        tamil: "யாமறிந்த மொழிகளிலே தமிழ்மொழி போல் இனிதாவது எங்கும் காணோம்.",
+        translit: "(Yaamarindha mozhigalile Thamizhmozhi pol inidhaavadhu engum kaanom.)",
+        english: "— “Among all the languages I know, nowhere have I found one as sweet as Tamil.”"
+      },
+      {
+        tamil: "மாதர் தம்மை இழிவு செய்யும் மடமையைக் கொளுத்துவோம்!",
+        translit: "(Maadhar thammai izhivu seiyum madamaiyaik koluththuvom!)",
+        english: "— “Let us burn down the ignorance that degrades women!”"
+      },
+      {
+        tamil: "நல்லதோர் வீணை செய்தே அதை நலங்கெடப் புழுதியில் எறிவதுண்டோ?",
+        translit: "(Nalladhor veenai seidhe adhai nalangedap puzhudhiyil erivadhundo?)",
+        english: "— “Having crafted a fine veena, would anyone cast it into the dust to ruin?”"
+      }
+    ];
+
+    const UI_STRINGS = {
+      en: {
+        brandTitle: "Mahakavi Bharathi",
+        brandSubtitle: "Literary & Historical AI Companion",
+        modeScholar: "Literary Scholar",
+        modeMahakavi: "Mahakavi Persona",
+        btnArchives: "Archives",
+        btnExport: "Export Notes",
+        langToggleLabel: "தமிழ்",
+        nextVerse: "Next Verse",
+        heroBadgeScholar: "Literary Scholar • Structured Bulleted Insights",
+        heroBadgeMahakavi: "Mahakavi Persona • First-Person Poetic Voice",
+        heroTitleHTML: 'Chronicles of <span class="text-[#8B1E1E] dark:text-[#E0A83B] italic">Mahakavi Subramania Bharathi</span>',
+        heroDesc: "Explore the life, revolutionary poetry, fearless journalism, and timeless philosophy of Subramania Bharathiyar with structured bulleted answers and authentic Tamil verses.",
+        starterLabel: "Begin an Inquiry — Select a Theme",
+        starters: [
+          "Biography: Life & Exile",
+          "Poetry: Masterpieces & Style",
+          "Feminism: Pudhumai Penn",
+          "Journalism: Freedom Struggle",
+          "Philosophy: Vedanta & Anti-Caste",
+          "Tamil Renaissance: Literary Modernism"
+        ],
+        placeholder: "Ask anything about Mahakavi Bharathiyar's life, poetry, journalism, or philosophy...",
+        btnInquire: "Inquire",
+        typingScholar: "Composing structured literary notes...",
+        typingMahakavi: "Mahakavi Bharathiyar is composing a response...",
+        drawerTitle: "Bharathi Archives",
+        tabTimeline: "Timeline",
+        tabWorks: "Major Works",
+        tabVerses: "Famous Verses",
+        copyBtn: "Copy",
+        copiedToast: "Copied to clipboard",
+        emptyExportToast: "Ask a question first to export study notes",
+        exportedToast: "Study guide exported (.md)"
+      },
+      ta: {
+        brandTitle: "மகாகவி பாரதி",
+        brandSubtitle: "இலக்கிய மற்றும் வரலாற்று AI துணைவர்",
+        modeScholar: "இலக்கிய ஆய்வாளர்",
+        modeMahakavi: "மகாகவி குரல்",
+        btnArchives: "ஆவணங்கள்",
+        btnExport: "குறிப்புகள்",
+        langToggleLabel: "EN",
+        nextVerse: "அடுத்த பாடல்",
+        heroBadgeScholar: "இலக்கிய ஆய்வாளர் • தெளிவான புல்லட் விளக்கங்கள்",
+        heroBadgeMahakavi: "மகாகவி குரல் • தன்முனைப்புக் கவிதை நடை",
+        heroTitleHTML: '<span class="text-[#8B1E1E] dark:text-[#E0A83B] italic">மகாகவி சுப்பிரமணிய பாரதியார்</span> வாழ்க்கை &amp; இலக்கியம்',
+        heroDesc: "சுப்பிரமணிய பாரதியாரின் வாழ்க்கை, புரட்சிக் கவிதைகள், விடுதலை இதழியல் மற்றும் சமூகச் சிந்தனைகளைத் தெளிவான புல்லட் குறிப்புகள் மற்றும் தமிழ் வரிகளுடன் அறிந்துகொள்ளுங்கள்.",
+        starterLabel: "கேள்வியைத் தொடங்குங்கள் — ஒரு கருப்பொருளைத் தேர்ந்தெடுக்கவும்",
+        starters: [
+          "வாழ்க்கை வரலாறு: எட்டயபுரம் & புதுவை",
+          "கவிதைகள்: பெருங்காப்பியங்கள் & நடை",
+          "பெண் விடுதலை: புதுமைப் பெண்",
+          "இதழியல்: சுதந்திரப் போராட்டம்",
+          "தத்துவம்: வேதாந்தம் & சாதி எதிர்ப்பு",
+          "தமிழ் மறுமலர்ச்சி: நவீன இலக்கியம்"
+        ],
+        placeholder: "பாரதியாரின் வாழ்க்கை, கவிதைகள், இதழியல் அல்லது தத்துவம் குறித்து எதையும் கேளுங்கள்...",
+        btnInquire: "கேள்",
+        typingScholar: "இலக்கியக் குறிப்புகள் உருவாக்கப்படுகின்றன...",
+        typingMahakavi: "மகாகவி பாரதியார் பதில் அளிக்கிறார்...",
+        drawerTitle: "பாரதி ஆவணக் களஞ்சியம்",
+        tabTimeline: "காலவரிசை",
+        tabWorks: "முக்கிய நூல்கள்",
+        tabVerses: "புகழ் பெற்ற வரிகள்",
+        copyBtn: "நகலெடு",
+        copiedToast: "நகலெடுக்கப்பட்டது",
+        emptyExportToast: "குறிப்புகளைப் பதிவிறக்க முதலில் கேள்வி கேட்கவும்",
+        exportedToast: "படிப்புக் குறிப்பு (.md) பதிவிறக்கப்பட்டது"
+      }
+    };
+
+    function applyMenuLanguage() {
+      const s = UI_STRINGS[currentLang];
+      document.getElementById("ui-brand-title").textContent = s.brandTitle;
+      document.getElementById("ui-brand-subtitle").textContent = s.brandSubtitle;
+      document.getElementById("ui-mode-scholar").textContent = s.modeScholar;
+      document.getElementById("ui-mode-mahakavi").textContent = s.modeMahakavi;
+      document.getElementById("ui-btn-archives").textContent = s.btnArchives;
+      document.getElementById("ui-btn-export").textContent = s.btnExport;
+      document.getElementById("lang-toggle-btn").textContent = s.langToggleLabel;
+      document.getElementById("ui-next-verse").textContent = s.nextVerse;
+      document.getElementById("ui-hero-badge").textContent =
+        currentMode === "scholar" ? s.heroBadgeScholar : s.heroBadgeMahakavi;
+      document.getElementById("ui-hero-title").innerHTML = s.heroTitleHTML;
+      document.getElementById("ui-hero-desc").textContent = s.heroDesc;
+      document.getElementById("ui-starter-label").textContent = s.starterLabel;
+
+      s.starters.forEach((label, idx) => {
+        const el = document.getElementById(`starter-${idx + 1}`);
+        if (el) el.textContent = label;
+      });
+
+      document.getElementById("user-input").placeholder = s.placeholder;
+      document.getElementById("ui-btn-inquire").textContent = s.btnInquire;
+      document.getElementById("ui-drawer-title").textContent = s.drawerTitle;
+      document.getElementById("tab-timeline").textContent = s.tabTimeline;
+      document.getElementById("tab-works").textContent = s.tabWorks;
+      document.getElementById("tab-verses").textContent = s.tabVerses;
+    }
+
+    function toggleMenuLanguage() {
+      currentLang = currentLang === "en" ? "ta" : "en";
+      applyMenuLanguage();
+    }
+
+    function setPersonaMode(mode) {
+      currentMode = mode;
+      const scholarBtn = document.getElementById("mode-scholar");
+      const mahakaviBtn = document.getElementById("mode-mahakavi");
+      const activeClasses = ["bg-[#FFFFFF]", "dark:bg-[#1B1815]", "text-[#8B1E1E]", "dark:text-[#E0A83B]", "border", "border-[#E2D8C5]", "dark:border-[#2E2823]"];
+      const inactiveClasses = ["text-[#5C524A]", "dark:text-[#B5AAA0]"];
+
+      if (mode === "scholar") {
+        scholarBtn.classList.add(...activeClasses);
+        scholarBtn.classList.remove(...inactiveClasses);
+        mahakaviBtn.classList.remove(...activeClasses);
+        mahakaviBtn.classList.add(...inactiveClasses);
+      } else {
+        mahakaviBtn.classList.add(...activeClasses);
+        mahakaviBtn.classList.remove(...inactiveClasses);
+        scholarBtn.classList.remove(...activeClasses);
+        scholarBtn.classList.add(...inactiveClasses);
+      }
+
+      const s = UI_STRINGS[currentLang];
+      document.getElementById("ui-hero-badge").textContent =
+        currentMode === "scholar" ? s.heroBadgeScholar : s.heroBadgeMahakavi;
+    }
+
+    function cycleFeaturedQuote() {
+      currentQuoteIndex = (currentQuoteIndex + 1) % FEATURED_QUOTES.length;
+      const q = FEATURED_QUOTES[currentQuoteIndex];
+      document.getElementById("banner-tamil").textContent = q.tamil;
+      document.getElementById("banner-translit").textContent = q.translit;
+      document.getElementById("banner-english").textContent = q.english;
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle("dark");
+      localStorage.setItem("bharathi-theme", html.classList.contains("dark") ? "dark" : "light");
+    }
+
+    function toggleArchiveDrawer() {
+      const drawer = document.getElementById("archives-drawer");
+      const backdrop = document.getElementById("drawer-backdrop");
+
+      if (window.innerWidth >= 1024) {
+        drawer.classList.toggle("lg:hidden");
+      } else {
+        const isClosed = drawer.classList.contains("translate-x-full");
+        if (isClosed) {
+          drawer.classList.remove("translate-x-full");
+          backdrop.classList.remove("hidden");
+        } else {
+          drawer.classList.add("translate-x-full");
+          backdrop.classList.add("hidden");
+        }
+      }
+    }
+
+    function switchArchiveTab(tabName) {
+      const tabs = ["timeline", "works", "verses"];
+      const activeClasses = ["bg-[#FFFFFF]", "dark:bg-[#1B1815]", "text-[#8B1E1E]", "dark:text-[#E0A83B]", "border", "border-[#E2D8C5]", "dark:border-[#2E2823]"];
+      const inactiveClasses = ["text-[#5C524A]", "dark:text-[#B5AAA0]"];
+
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`tab-${t}`);
+        const pane = document.getElementById(`archive-content-${t}`);
+        if (t === tabName) {
+          btn.classList.add(...activeClasses);
+          btn.classList.remove(...inactiveClasses);
+          pane.classList.remove("hidden");
+        } else {
+          btn.classList.remove(...activeClasses);
+          btn.classList.add(...inactiveClasses);
+          pane.classList.add("hidden");
+        }
+      });
+    }
+
+    function handleInputKeydown(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleFormSubmit(e);
+      }
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 128) + "px";
+    }
+
+    function sendSuggestedPrompt(text) {
+      const input = document.getElementById("user-input");
+      input.value = text;
+      handleFormSubmit(new Event("submit"));
+    }
+
+    function triggerArchiveQuery(text) {
+      if (window.innerWidth < 1024) {
+        toggleArchiveDrawer();
+      }
+      sendSuggestedPrompt(text);
+    }
+
+    function getSystemInstruction(mode, lang) {
+      const langRule = lang === "ta"
+        ? "Write the entire response in natural, eloquent Tamil (with bold bulleted lead-ins and authentic Tamil verses)."
+        : "Write the response in clear, scholarly English while including authentic Tamil verses with transliteration and translation. (If the user greets or writes in Tamil script, you may greet in Tamil and reply naturally.)";
+
+      const personaRule = mode === "mahakavi"
+        ? "Speak in the first person as Mahakavi Subramania Bharathiyar himself—fearless, warm, poetic, compassionate, and devoted to Tamil, freedom, and equality."
+        : "Speak as an insightful, welcoming literary and historical scholar of Subramania Bharathiyar.";
+
+      return `You are a dedicated AI companion on Mahakavi Subramania Bharathiyar (1882–1921).
+${personaRule}
+${langRule}
+If the user sends a greeting or casual opener (such as "hi", "hello", "hey", "vanakkam", "வணக்கம்", "who are you", or "how are you"):
+- Do NOT launch straight into an unprompted encyclopedia lecture.
+- Warmly greet them and introduce yourself (${mode === "mahakavi" ? 'in first-person as Subramania Bharathiyar: "Vanakkam, my friend!"' : 'as the Mahakavi Bharathi Literary & Historical AI Companion'}).
+- Briefly outline with bullet points what you can explore together (Biography & Puducherry exile, Poetic masterpieces like Panchali Sabatham & Kannan Paattu, Pudhumai Penn & anti-caste philosophy, and nationalist journalism).
+- Share one short welcoming Bharathiyar couplet in a > blockquote and invite them to ask a question.
+For all historical, literary, or philosophical questions, format your answer with:
+1. A brief 1–2 sentence opening summary.
+2. Clear ### subheadings and bulleted points (* **Lead-in:** explanation).
+3. At least one authentic Tamil verse inside a > blockquote.
+Return valid JSON matching:
+{
+  "answerMarkdown": "Markdown string",
+  "followUpQuestions": ["Question 1?", "Question 2?", "Question 3?"]
+}`;
+    }
+
+    async function callGeminiAPI(recentTurns, mode, lang) {
+      if (!apiKey) {
+        throw new Error("No API key configured");
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const contents = recentTurns.map((t) => ({
+        role: t.role === "user" ? "user" : "model",
+        parts: [{ text: t.text }]
+      }));
+
+      const payload = {
+        systemInstruction: {
+          parts: [{ text: getSystemInstruction(mode, lang) }]
+        },
+        contents,
+        generationConfig: {
+          temperature: mode === "mahakavi" ? 0.78 : 0.45,
+          responseMimeType: "application/json"
+        }
+      };
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        throw new Error(`API error: ${res.status}`);
+      }
+
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const parsed = JSON.parse(rawText);
+      if (!parsed || typeof parsed.answerMarkdown !== "string") {
+        throw new Error("Malformed JSON response");
+      }
+      return {
+        answerMarkdown: parsed.answerMarkdown,
+        followUpQuestions: Array.isArray(parsed.followUpQuestions) ? parsed.followUpQuestions.slice(0, 3) : []
+      };
+    }
+
+    function isGreetingOrIntroQuery(query) {
+      const cleaned = query
+        .toLowerCase()
+        .replace(/[!?.,;:'"()\-]+/g, " ")
+        .trim();
+      if (!cleaned) return false;
+
+      const greetingPatterns = [
+        /^(hi|hii+|hello+|hey+|heyy+|hola|namaste|vanakkam|vanakam|good morning|good afternoon|good evening|greetings)(\s+(there|friend|sir|madam|bharathi|bharathiyar|mahakavi|ai|bot))?$/,
+        /^(who are you|what are you|introduce yourself|tell me about yourself|what can you do|how can you help|help me)$/,
+        /^(how are you|how r u|how do you do|whats up|what s up|sup)$/,
+        /^(வணக்கம்|நமஸ்காரம்|நீ யார்|நீங்கள் யார்|உன்னை அறிமுகப்படுத்து|எப்படி இருக்கிறீர்கள்|எப்படி இருக்கீங்க)$/
+      ];
+
+      return greetingPatterns.some((rx) => rx.test(cleaned));
+    }
+
+    function generateGreetingResponse(query, mode, lang) {
+      const isPersona = mode === "mahakavi";
+      const hasTamilScript = /[\u0B80-\u0BFF]/.test(query);
+      const isTamil = lang === "ta" || hasTamilScript;
+
+      if (isTamil) {
+        if (isPersona) {
+          return {
+            answerMarkdown: `வணக்கம் என் அன்பு நண்பரே! நான் உங்கள் **சுப்பிரமணிய பாரதி**—சுதந்திரம், சமத்துவம், மற்றும் தமிழ் மறுமலர்ச்சிக்காகப் பாடிய கவிஞன் பேசுகிறேன்.
+
+### நாம் உரையாடக்கூடிய தலைப்புகள்
+* **என் வாழ்க்கைப் பயணம்:** எட்டயபுரத்து இளமைக் காலம், காசி அனுபவங்கள், மற்றும் புதுச்சேரிப் புரட்சி வாழ்க்கை.
+* **என் கவிதைப் படைப்புகள்:** *பாஞ்சாலி சபதம்*, *கண்ணன் பாட்டு*, *குயில் பாட்டு*, மற்றும் *தேசிய கீதங்கள்*.
+* **புதுமைப் பெண் & சமத்துவம்:** பெண் விடுதலை, கல்வி, மற்றும் சாதி பேதமற்ற சமுதாயம் குறித்த என் கனவுகள்.
+* **விடுதலை இதழியல்:** *சுதேசமித்திரன்* மற்றும் *இந்தியா* இதழ்களில் நான் எழுதிய விடுதலை முழக்கங்கள்.
+
+> **“வாழிய செந்தமிழ்! வாழ்க நற்றமிழர்!<br>வாழிய பாரத மணித்திரு நாடு!”**
+
+எதைப் பற்றி இன்று நாம் உரையாடலாம்? தயங்காமல் கேளுங்கள்!`,
+            followUpQuestions: [
+              "புதுச்சேரியில் உங்கள் பத்தாண்டு கால வாழ்க்கை எப்படி இருந்தது?",
+              "புதுமைப் பெண் குறித்து உங்கள் கனவு என்ன?",
+              "தமிழ் மொழியின் சிறப்பைப் பற்றி நீங்கள் பாடியது என்ன?"
+            ]
+          };
+        }
+
+        return {
+          answerMarkdown: `வணக்கம்! நான் **மகாகவி பாரதி — இலக்கிய மற்றும் வரலாற்று AI துணைவர்**. மகாகவி சுப்பிரமணிய பாரதியாரின் (1882–1921) வாழ்க்கை, கவிதைகள் மற்றும் புரட்சிகரச் சிந்தனைகளை ஆராய உங்களுக்கு உதவ நான் இங்கே இருக்கிறேன்.
+
+### நான் உங்களுக்கு உதவக்கூடிய துறைகள்
+* **வாழ்க்கை வரலாறு:** எட்டயபுரம், காசி, சென்னை மற்றும் புதுச்சேரி வாழ்க்கை நிகழ்வுகள்.
+* **இலக்கியப் படைப்புகள்:** *பாஞ்சாலி சபதம்*, *கண்ணன் பாட்டு*, *குயில் பாட்டு* மற்றும் *வசன கவிதை* விளக்கங்கள்.
+* **சமூகச் சீர்திருத்தம்:** புதுமைப் பெண், பெண் கல்வி மற்றும் சாதி ஒழிப்புச் சிந்தனைகள்.
+* **விடுதலை இதழியல்:** *சுதேசமித்திரன்*, *இந்தியா* இதழ்களில் பாரதியாரின் பங்களிப்பு.
+
+> **“யாமறிந்த மொழிகளிலே தமிழ்மொழி போல் இனிதாவது எங்கும் காணோம்.”**
+
+பாரதியாரைப் பற்றி இன்று நீங்கள் எதை அறிய விரும்புகிறீர்கள்?`,
+          followUpQuestions: [
+            "பாரதியாரின் வாழ்க்கை வரலாற்றைச் சுருக்கமாகக் கூறுங்கள்.",
+            "பாஞ்சாலி சபதம் காப்பியத்தின் சிறப்பம்சங்கள் யாவை?",
+            "பாரதியாரின் புதுமைப் பெண் சிந்தனையை விளக்கவும்."
+          ]
+        };
+      }
+
+      if (isPersona) {
+        return {
+          answerMarkdown: `Vanakkam, my friend! I am **Subramania Bharathi**—poet of fearless freedom, fiery journalist, and humble servant of Mother Tamil and an awakened Bharat.
+
+### What We Can Converse About Together
+* **My Life & Journey:** From my boyhood verses in Ettayapuram and awakening in Kashi to my ten-year creative exile in Puducherry.
+* **My Poetic Works:** The patriotic fire of *Panchali Sabatham*, the intimate devotion of *Kannan Paattu*, and the allegory of *Kuyil Paattu*.
+* **Pudhumai Penn & Equality:** My vision for fearless, educated women and a society free from caste divisions.
+* **Revolutionary Journalism:** How I wielded my pen in *Swadesamitran* and *India* to stir the spirit of Swaraj.
+
+> **“அச்சமில்லை அச்சமில்லை அச்சமென்ப தில்லையே!”**<br>*Achamillai achamillai achamenba thillaiye!*<br>“No fear, no fear, there is no such thing as fear!”
+
+Tell me, friend—what is on your mind today?`,
+          followUpQuestions: [
+            "Tell me about your ten-year exile in Puducherry.",
+            "What inspired your vision of Pudhumai Penn?",
+            "Why did you call Tamil the sweetest of all languages?"
+          ]
+        };
+      }
+
+      return {
+        answerMarkdown: `Vanakkam and welcome! I am the **Mahakavi Bharathi Literary & Historical AI Companion**, designed to help you explore the life, poetry, journalism, and philosophy of **Subramania Bharathiyar (1882–1921)**.
+
+### How I Can Assist Your Inquiry
+* **Biography & Exile:** Explore his early years in Ettayapuram, formative stay in Varanasi, and ten-year exile in Puducherry.
+* **Major Poetic Works:** Dive into *Panchali Sabatham*, *Kannan Paattu*, *Kuyil Paattu*, *Desiya Geethangal*, and *Vachana Kavithai*.
+* **Social Reform & Philosophy:** Examine his pioneering vision of *Pudhumai Penn* (the Modern Woman), anti-caste egalitarianism, and Vedantic thought.
+* **Nationalist Journalism:** Discover his fearless editorial work in *Swadesamitran*, *India*, and *Bala Bharatham*.
+
+> **“யாமறிந்த மொழிகளிலே தமிழ்மொழி போல் இனிதாவது எங்கும் காணோம்.”**<br>*Yaamarindha mozhigalile Thamizhmozhi pol inidhaavadhu engum kaanom.*<br>“Among all the languages I know, nowhere have I found one as sweet as Tamil.”
+
+What aspect of Mahakavi Bharathiyar's life or works would you like to explore first?`,
+        followUpQuestions: [
+          "Provide a biography of Subramania Bharathiyar.",
+          "Analyze Bharathiyar's masterpiece Panchali Sabatham.",
+          "Explain Bharathiyar's vision of Pudhumai Penn."
+        ]
+      };
+    }
+
+    function generateLocalScholarlyFallback(query, mode, lang) {
+      if (isGreetingOrIntroQuery(query)) {
+        return generateGreetingResponse(query, mode, lang);
+      }
+
+      const q = query.toLowerCase();
+      const isPersona = mode === "mahakavi";
+      const isTamil = lang === "ta" || /[\u0B80-\u0BFF]/.test(query);
+
+      if (q.includes("panchali") || q.includes("பாஞ்சாலி")) {
+        return {
+          answerMarkdown: isTamil
+            ? `**பாஞ்சாலி சபதம்** மகாபாரதத்தின் சூதாட்டப் படலத்தை இந்திய சுதந்திரப் போராட்டத்தின் குறியீடாக மாற்றிய மகாகவி பாரதியாரின் அழியாப் பெருங்காப்பியமாகும்.
+
+### இலக்கிய மற்றும் வரலாற்றுச் சிறப்புகள்
+* **அரசியல் குறியீடு:** துச்சாதனனால் அவமானப்படுத்தப்பட்ட பாஞ்சாலி அடிமைப்படுத்தப்பட்ட பாரதத் தாயாகவும், பாண்டவர்கள் இந்திய மக்களாகவும் உருவகப்படுத்தப்பட்டுள்ளனர்.
+* **எளிய தமிழ் நடை:** பண்டிதர்களுக்கு மட்டுமே உரியதாக இருந்த காப்பிய நடையை மாற்றி, சாமானிய மக்களும் உணர்ச்சி பொங்கப் படிக்கும் எளிய சந்தத்தில் படைத்தார்.
+* **பெண்மையின் ஆவேசம்:** நீதி தவறிய சபையில் அநீதியை எதிர்த்துக் கேள்வி கேட்கும் வீரம் மிக்க பெண்ணாகப் பாஞ்சாலியைப் படைத்துள்ளார்.
+
+> **“தர்மத்தின் வாழ்வுதனை சூது கவ்வும்;<br>தர்மம் மறுபடி வெல்லும்!”**`
+            : `${isPersona ? "In my ten years of exile in Puducherry, I poured the fire of our freedom struggle into **Panchali Sabatham** (The Vow of Panchali), transforming an ancient epic episode into an allegory for Mother India's liberation." : "**Panchali Sabatham** (*The Vow of Panchali*, 1912) is Subramania Bharathiyar's dramatic narrative masterpiece that reimagines the *Mahabharata* dice-game episode as a stirring allegory for India's struggle against colonial rule."}
+
+### Key Literary & Historical Highlights
+* **Nationalist Allegory:** Draupadi (Panchali) stands for enslaved Mother India, Duryodhana and Dushasana represent colonial tyranny, and the silent elders symbolize passive onlookers.
+* **Accessible Poetic Cadence:** Bharathiyar broke away from ornate classical diction, using vibrant folk rhythms and lucid Tamil so ordinary citizens could feel its revolutionary urgency.
+* **Voice of Unyielding Justice:** Panchali's refusal to accept humiliation embodies fearless moral resistance and women's spiritual strength.
+
+> **“தர்மத்தின் வாழ்வுதனை சூது கவ்வும்; தர்மம் மறுபடி வெல்லும்!”**<br>*Dharmaththin vaazhvudhanai soodhu kavvum; dharmam marupadi vellum!*<br>“Deceit may temporarily ensnare the life of Dharma, yet Dharma shall triumph once again!”`,
+          followUpQuestions: isTamil
+            ? [
+                "கண்ணன் பாட்டு நூலின் சிறப்பம்சங்கள் யாவை?",
+                "புதுச்சேரி வாசம் பாரதியாரின் படைப்புகளை எவ்வாறு செழுமைப்படுத்தியது?",
+                "பாரதியாரின் தேசிய கீதங்கள் பற்றி விளக்கவும்."
+              ]
+            : [
+                "Analyze Kannan Paattu and its nine lyrical personas.",
+                "How did Bharathiyar's Puducherry exile shape his greatest works?",
+                "Explain the symbolism of Kuyil Paattu."
+              ]
+        };
+      }
+
+      if (q.includes("women") || q.includes("pudhumai") || q.includes("feminis") || q.includes("பெண்") || q.includes("புதுமை")) {
+        return {
+          answerMarkdown: isTamil
+            ? `மகாகவி பாரதியார் இந்திய மறுமலர்ச்சியின் முன்னோடியாக நின்று, அச்சமற்ற, கல்வி அறிவு பெற்ற **புதுமைப் பெண்** கருத்தாக்கத்தை உருவாக்கினார்.
+
+### பெண் விடுதலைச் சிந்தனைகள்
+* **கல்வி மற்றும் அறிவு:** பெண்கள் பட்டங்கள் ஆள்வதும் சட்டங்கள் செய்வதும் பாரினில் பெண்கள் நடத்த வந்தோம் என முழங்கினார்.
+* **சமூகத் தடைகளை உடைத்தல்:** குழந்தைத் திருமணம், வரதட்சணை மற்றும் விதவைகள் மீதான ஒடுக்குமுறைகளைத் தனது எழுத்துகளால் கடுமையாகச் சாடினார்.
+* **சகோதரி நிவேதிதாவின் தாக்கம்:** 1906-ல் சுவாமி விவேகானந்தரின் சீடரான சகோதரி நிவேதிதாவைச் சந்தித்த பிறகு, பெண்களின் விடுதலையே தேசத்தின் விடுதலை என உறுதிகொண்டார்.
+
+> **“நிமிர்ந்த நன்னடை நேர்கொண்ட பார்வையும்,<br>நிலத்தில் யார்க்கும் அஞ்சாத நெறிகளும்!”**`
+            : `${isPersona ? "True freedom can never dawn on Bharat while half her children live in chains. That is why I sang of **Pudhumai Penn**—the fearless, enlightened Modern Woman who walks with head held high!" : "Subramania Bharathiyar was a trailblazer of gender equality in modern India, envisioning **Pudhumai Penn** (*The Modern Woman*) decades before independence."}
+
+### Pillars of Bharathiyar's Vision for Women
+* **Intellectual & Civic Leadership:** He declared that women must earn degrees, frame laws, and lead public institutions as equal partners in nation-building.
+* **Abolition of Social Oppression:** Through poetry and his journal *Chakravarthini*, he fiercely opposed child marriage, dowry, and the subjugation of widows.
+* **Inspiration from Sister Nivedita:** Meeting Swami Vivekananda's disciple Sister Nivedita in 1906 convinced Bharathiyar that national emancipation is impossible without women's liberation.
+
+> **“நிமிர்ந்த நன்னடை நேர்கொண்ட பார்வையும், நிலத்தில் யார்க்கும் அஞ்சாத நெறிகளும்!”**<br>*Nimirndha nannadai nerkonda paarvaiyum, nilaththil yaarkkum anjaadha nerigalum!*<br>“An upright, dignified gait, a direct and fearless gaze, and principles that bow to none on earth!”`,
+          followUpQuestions: isTamil
+            ? [
+                "சகோதரி நிவேதிதாவை பாரதியார் தனது ஞானகுருவாக ஏற்றது ஏன்?",
+                "சக்கரவர்த்தினி இதழில் பாரதியார் எழுதிய கட்டுரைகள் யாவை?",
+                "சாதி ஒழிப்பு குறித்து பாரதியாரின் பாடல்கள் யாவை?"
+              ]
+            : [
+                "How did Sister Nivedita influence Bharathiyar's philosophy?",
+                "Tell me about Bharathiyar's journal Chakravarthini.",
+                "What were Bharathiyar's views on caste abolition?"
+              ]
+        };
+      }
+
+      if (q.includes("journal") || q.includes("swadesamitran") || q.includes("india") || q.includes("freedom") || q.includes("இதழியல்") || q.includes("சுதந்திர")) {
+        return {
+          answerMarkdown: isTamil
+            ? `மகாகவி பாரதியார் கவிஞராக மட்டுமல்லாமல், இந்திய விடுதலைப் போராட்டத்திற்குப் புதிய வடிவம் கொடுத்த **புரட்சி இதழாளராகவும்** திகழ்ந்தார்.
+
+### இதழியல் சாதனைகள்
+* **சுதேசமித்திரன் (1904):** துணை ஆசிரியராக இணைந்து, சர்வதேச அரசியலையும் சுதேசி இயக்கத்தையும் எளிய தமிழில் மக்களிடம் கொண்டு சேர்த்தார்.
+* **இந்தியா வார இதழ் (1906):** புரட்சிகரக் கருத்துகளை வெளியிட்டதற்காக சிவப்புத் தாளில் அச்சிடப்பட்டு, பிரிட்டிஷ் அரசை அதிர வைத்தது.
+* **அரசியல் கேலிச்சித்திரங்கள்:** தென்னிந்திய இதழியல் வரலாற்றில் முதன்முறையாக அரசியல் கார்ட்டூன்களை அறிமுகப்படுத்தி மக்கள் விழிப்புணர்வை ஏற்படுத்தினார்.
+
+> **“என்று தணியும் இந்த சுதந்திர தாகம்?<br>என்று மடியும் எங்கள் அடிமையின் மோகம்?”**`
+            : `${isPersona ? "When I took up the editorial pen at *Swadesamitran* and *India*, I resolved that Tamil journalism would no longer whisper—it would roar like a lion for Swaraj!" : "Beyond poetry, Subramania Bharathiyar revolutionized modern Tamil journalism, turning newspapers into fearless instruments of anti-colonial awakening."}
+
+### Landmark Contributions to Journalism
+* **Swadesamitran (1904):** Joining G. Subramania Iyer's daily as sub-editor, he crafted crisp, accessible Tamil prose to explain global revolutions and Swadeshi politics.
+* **The Red-Paper Weekly *India* (1906):** Editing *India*, he printed fiery nationalist editorials on red paper to symbolize revolution until British arrest warrants forced his 1908 exile to Puducherry.
+* **Pioneer of Political Cartoons:** He introduced satirical political cartoons to South Indian journalism, making anti-imperial critique vivid even to non-literate citizens.
+
+> **“என்று தணியும் இந்த சுதந்திர தாகம்? என்று மடியும் எங்கள் அடிமையின் மோகம்?”**<br>*Endru thaniyum indha sudhandhira dhaagam? Endru madiyum engal adimaiyin mogam?*<br>“When will this thirst for freedom be quenched? When will our infatuation with servitude die?”`,
+          followUpQuestions: isTamil
+            ? [
+                "பாரதியார் புதுச்சேரிக்குச் செல்லக் காரணம் என்ன?",
+                "பால பாரதம் ஆங்கில இதழின் நோக்கம் என்ன?",
+                "1919-ல் மகாத்மா காந்தியுடன் பாரதியார் சந்தித்த நிகழ்வைக் கூறுங்கள்."
+              ]
+            : [
+                "Why did Bharathiyar go into exile in Puducherry in 1908?",
+                "What was Bharathiyar's English journal Bala Bharatham?",
+                "Describe Bharathiyar's historic 1919 meeting with Mahatma Gandhi."
+              ]
+        };
+      }
+
+      if (q.includes("kannan") || q.includes("kuyil") || q.includes("vedanta") || q.includes("caste") || q.includes("philosophy") || q.includes("கண்ணன்") || q.includes("குயில்") || q.includes("தத்துவம்")) {
+        return {
+          answerMarkdown: isTamil
+            ? `பாரதியாரின் ஆன்மீகமும் தத்துவமும் கோவில் சுவர்களுக்குள் முடங்காமல், அன்பையும் சமத்துவத்தையும் போற்றும் **உயிரோட்டமான வேதாந்தமாக** மலர்ந்தது.
+
+### தத்துவ மற்றும் ஆன்மீகப் பார்வை
+* **கண்ணன் பாட்டு:** இறைவனைத் தோழனாக, தாயாக, குழந்தையாக, காதலனாக, சேவகனாக எனப் பல வடிவங்களில் அணுகிப் பாடினார்.
+* **சாதி பேதமற்ற சமுதாயம்:** *“சாதிகள் இல்லையடி பாப்பா”* என்றும், *“மனிதர் உணவை மனிதர் பறிக்கும் வழக்கம் இனியுண்டோ?”* என்றும் சமூக நீதிக்காக முழங்கினார்.
+* **வசன கவிதை:** ரிக் வேதத்தின் ஆன்மாவை உள்வாங்கி, நவீன தமிழ் புதுக்கவிதைக்கு வித்திட்ட *வசன கவிதைகளை* இயற்றினார்.
+
+> **“காக்கை குருவி எங்கள் சாதி — நீள்<br>கடலும் மலையும் எங்கள் கூட்டம்!”**`
+            : `${isPersona ? "To me, God is not locked inside stone walls—I see the Divine in the crow and the sparrow, in the boundless ocean, and in every free human soul!" : "Bharathiyar's spiritual philosophy blended Advaita Vedanta and Shakti devotion with radical social egalitarianism and universal kinship."}
+
+### Core Philosophical Pillars
+* **Intimate Bhakti in *Kannan Paattu*:** He reimagined Lord Krishna across 23 lyrical poems as friend, mother, playful child, teacher, and beloved—humanizing divine love.
+* **Uncompromising Anti-Caste Stand:** He rejected birth-based hierarchy, famously declaring that *“castes do not exist, little child”* and calling for universal human brotherhood.
+* **Cosmic Unity & *Vachana Kavithai*:** Inspired by the *Rig Veda* and Walt Whitman, his prose-poems celebrated the unity of nature, wind, fire, and humanity.
+
+> **“காக்கை குருவி எங்கள் சாதி — நீள் கடலும் மலையும் எங்கள் கூட்டம்!”**<br>*Kaakkai kuruvi engal jaadhi — neel kadalum malaiyum engal koottam!*<br>“The crow and the sparrow are our kin — the vast ocean and the mountains are our community!”`,
+          followUpQuestions: isTamil
+            ? [
+                "குயில் பாட்டு காப்பியத்தின் உட்பொருள் என்ன?",
+                "வசன கவிதை மூலம் தமிழில் பாரதியார் செய்த புதுமை என்ன?",
+                "பாரதியாரின் சக்தி வழிபாடு பற்றி விளக்கவும்."
+              ]
+            : [
+                "What is the deeper allegory behind Kuyil Paattu?",
+                "How did Vachana Kavithai pioneer modern Tamil free verse?",
+                "Explain Bharathiyar's devotion to Parasakthi."
+              ]
+        };
+      }
+
+      // Default comprehensive biographical & literary overview
+      return {
+        answerMarkdown: isTamil
+          ? `**மகாகவி சுப்பிரமணிய பாரதியார் (1882–1921)** நவீன தமிழ் இலக்கியத்தின் தந்தையாகவும், இந்திய விடுதலைப் போராட்டத்தின் புரட்சிக் கவிஞராகவும் போற்றப்படுகிறார்.
+
+### முக்கிய வாழ்க்கை மற்றும் இலக்கிய முத்திரைகள்
+* **இளமையும் பட்டமும்:** 1882 டிசம்பர் 11-ல் எட்டயபுரத்தில் பிறந்த சுப்பையா, 11 வயதிலேயே அரசவைப் புலவர்களை வியக்க வைத்து **“பாரதி”** என்ற பட்டத்தைப் பெற்றார்.
+* **புரட்சி இதழியல்:** *சுதேசமித்திரன்*, *இந்தியா* மற்றும் *பால பாரதம்* ஆகிய இதழ்களின் வாயிலாக விடுதலை உணர்வையும் சமூகச் சீர்திருத்தத்தையும் பரப்பினார்.
+* **அழியாப் படைப்புகள்:** *பாஞ்சாலி சபதம்*, *கண்ணன் பாட்டு*, *குயில் பாட்டு*, *தேசிய கீதங்கள்* மற்றும் *வசன கவிதை* ஆகியவற்றால் தமிழுக்குப் புதுயுகம் படைத்தார்.
+* **சமத்துவக் கனவு:** பெண் விடுதலை (*புதுமைப் பெண்*), சாதி ஒழிப்பு மற்றும் உலக சகோதரத்துவத்தைத் தனது மூச்சாகக் கொண்டிருந்தார்.
+
+> **“யாமறிந்த மொழிகளிலே தமிழ்மொழி போல் இனிதாவது எங்கும் காணோம்.”**`
+          : `${isPersona ? "Born as Subbiah in Ettayapuram, I dedicated every breath of my thirty-eight years to awakening Mother India and singing the eternal glory of Tamil!" : "**Mahakavi Subramania Bharathiyar (1882–1921)** stands as the pioneer of modern Tamil poetry, a fearless nationalist journalist, and a visionary social reformer."}
+
+### Defining Milestones & Legacy
+* **Early Prodigy in Ettayapuram:** Born on December 11, 1882, young Subbiah was conferred the title **“Bharathi”** (blessed by Saraswati) at age 11 for his spontaneous poetic brilliance.
+* **Formative Years & Exile:** His stay in Varanasi (1898–1902) broadened his linguistic and philosophical horizons, while his ten-year exile in Puducherry (1908–1918) yielded his greatest literary masterpieces.
+* **Literary Renaissance:** Through *Panchali Sabatham*, *Kannan Paattu*, *Kuyil Paattu*, and *Vachana Kavithai*, he freed Tamil poetry from rigid scholasticism and infused it with musicality and vigor.
+* **Champion of Equality:** He championed women's emancipation (*Pudhumai Penn*), universal education, and the eradication of caste and poverty.
+
+> **“யாமறிந்த மொழிகளிலே தமிழ்மொழி போல் இனிதாவது எங்கும் காணோம்.”**<br>*Yaamarindha mozhigalile Thamizhmozhi pol inidhaavadhu engum kaanom.*<br>“Among all the languages I know, nowhere have I found one as sweet as Tamil.”`,
+        followUpQuestions: isTamil
+          ? [
+              "பாரதியாரின் புதுச்சேரி வாழ்க்கை பற்றி விவரிக்கவும்.",
+              "பாஞ்சாலி சபதம் காப்பியத்தின் மையக் கருத்து என்ன?",
+              "புதுமைப் பெண் கவிதையில் பாரதியார் கூறும் பண்புகள் யாவை?"
+            ]
+          : [
+              "Detail Bharathiyar's ten-year exile in Puducherry.",
+              "Analyze the themes of Panchali Sabatham.",
+              "Explain Bharathiyar's vision of Pudhumai Penn."
+            ]
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function appendUserMessage(text) {
+      const list = document.getElementById("messages-list");
+      const wrapper = document.createElement("div");
+      wrapper.className = "flex justify-end msg-enter";
+
+      wrapper.innerHTML = `
+        <div class="max-w-2xl rounded-2xl rounded-tr-sm px-4 py-3 bg-[#8B1E1E] dark:bg-[#E0A83B] text-white dark:text-[#12100E] text-sm leading-relaxed">
+          ${escapeHtml(text).replace(/\n/g, "<br>")}
+        </div>
+      `;
+      list.appendChild(wrapper);
+      scrollToBottom();
+    }
+
+    function appendAssistantMessage(payload, modeUsed) {
+      const list = document.getElementById("messages-list");
+      const wrapper = document.createElement("div");
+      wrapper.className = "flex items-start gap-3 msg-enter";
+
+      const s = UI_STRINGS[currentLang];
+      const badgeLabel =
+        modeUsed === "mahakavi"
+          ? currentLang === "ta"
+            ? "மகாகவி பாரதியார்"
+            : "Mahakavi Bharathiyar"
+          : currentLang === "ta"
+            ? "இலக்கிய ஆய்வாளர்"
+            : "Literary Scholar";
+
+      const renderedHTML =
+        typeof marked !== "undefined" && marked.parse
+          ? marked.parse(payload.answerMarkdown)
+          : escapeHtml(payload.answerMarkdown).replace(/\n/g, "<br>");
+
+      const followUps = Array.isArray(payload.followUpQuestions) ? payload.followUpQuestions : [];
+      const followUpButtonsHTML = followUps
+        .map(
+          (fq) => `
+            <button type="button"
+                    data-question="${escapeHtml(fq)}"
+                    onclick="sendSuggestedPrompt(this.getAttribute('data-question'))"
+                    class="text-left text-xs px-3 py-1.5 rounded-xl bg-[#FAF6EE] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] text-[#1F1916] dark:text-[#F3EDE2] hover:border-[#8B1E1E] dark:hover:border-[#E0A83B] transition">
+              ✦ ${escapeHtml(fq)}
+            </button>
+          `
+        )
+        .join("");
+
+      wrapper.innerHTML = `
+        <div class="w-9 h-9 rounded-xl bg-[#8B1E1E] dark:bg-[#12100E] border border-[#C58F28]/60 dark:border-[#E0A83B]/50 flex items-center justify-center shrink-0 mt-0.5">
+          <svg width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M16 26C16 15.5 23 9 32 9C41 9 48 15.5 48 26C43.5 23.4 38 22 32 22C26 22 20.5 23.4 16 26Z" fill="#FAF6EE" />
+            <circle cx="32" cy="29.5" r="2" fill="#E0A83B" />
+            <path d="M32 40.5C29 38 23.2 38 19.2 42C17.2 44 15.2 43.5 14.2 41.5C15.8 46 20.6 47 25 44.6C28 43 30.5 42.2 32 42.2C33.5 42.2 36 43 39 44.6C43.4 47 48.2 46 49.8 41.5C48.8 43.5 46.8 44 44.8 42C40.8 38 35 38 32 40.5Z" fill="#FAF6EE" />
+          </svg>
+        </div>
+
+        <div class="flex-1 min-w-0 rounded-2xl rounded-tl-sm bg-[#FFFFFF] dark:bg-[#1B1815] border border-[#E2D8C5] dark:border-[#2E2823] p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#E2D8C5] dark:border-[#2E2823]">
+            <span class="text-xs font-serif font-bold text-[#8B1E1E] dark:text-[#E0A83B]">
+              ${escapeHtml(badgeLabel)}
+            </span>
+            <button type="button"
+                    onclick="copyResponseText(this)"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#FAF6EE] dark:bg-[#12100E] border border-[#E2D8C5] dark:border-[#2E2823] text-[#5C524A] dark:text-[#B5AAA0] hover:text-[#1F1916] dark:hover:text-[#F3EDE2] transition">
+              <span>${escapeHtml(s.copyBtn)}</span>
+            </button>
+          </div>
+
+          <div class="prose-bharathi text-[#1F1916] dark:text-[#F3EDE2]">
+            ${renderedHTML}
+          </div>
+
+          ${
+            followUpButtonsHTML
+              ? `<div class="mt-4 pt-3 border-t border-[#E2D8C5] dark:border-[#2E2823] flex flex-wrap gap-2">
+                  ${followUpButtonsHTML}
+                </div>`
+              : ""
+          }
+        </div>
+      `;
+
+      const copyBtn = wrapper.querySelector("button[onclick='copyResponseText(this)']");
+      if (copyBtn) {
+        copyBtn.dataset.rawMarkdown = payload.answerMarkdown;
+      }
+
+      list.appendChild(wrapper);
+      scrollToBottom();
+    }
+
+    function copyResponseText(btn) {
+      const text = btn.dataset.rawMarkdown || "";
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(UI_STRINGS[currentLang].copiedToast);
+      } catch (err) {
+        showToast("Copy failed");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast-banner");
+      toast.textContent = message;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 2200);
+    }
+
+    function scrollToBottom() {
+      const feed = document.getElementById("chat-feed");
+      requestAnimationFrame(() => {
+        feed.scrollTop = feed.scrollHeight;
+      });
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      if (isGenerating) return;
+
+      const input = document.getElementById("user-input");
+      const query = input.value.trim();
+      if (!query) return;
+
+      input.value = "";
+      input.style.height = "auto";
+
+      appendUserMessage(query);
+      chatHistory.push({ role: "user", text: query });
+
+      isGenerating = true;
+      const sendBtn = document.getElementById("send-btn");
+      const typingIndicator = document.getElementById("typing-indicator");
+      const typingText = document.getElementById("ui-typing-text");
+      const s = UI_STRINGS[currentLang];
+
+      sendBtn.disabled = true;
+      typingText.textContent = currentMode === "scholar" ? s.typingScholar : s.typingMahakavi;
+      typingIndicator.classList.remove("hidden");
+      scrollToBottom();
+
+      try {
+        let reply;
+        if (isGreetingOrIntroQuery(query)) {
+          await new Promise((r) => setTimeout(r, 280));
+          reply = generateGreetingResponse(query, currentMode, currentLang);
+        } else {
+          try {
+            reply = await callGeminiAPI(chatHistory.slice(-8), currentMode, currentLang);
+          } catch (apiErr) {
+            await new Promise((r) => setTimeout(r, 360));
+            reply = generateLocalScholarlyFallback(query, currentMode, currentLang);
+          }
+        }
+
+        chatHistory.push({ role: "assistant", text: reply.answerMarkdown, mode: currentMode });
+        appendAssistantMessage(reply, currentMode);
+      } finally {
+        typingIndicator.classList.add("hidden");
+        sendBtn.disabled = false;
+        isGenerating = false;
+        input.focus();
+      }
+    }
+
+    function exportStudyNotes() {
+      const s = UI_STRINGS[currentLang];
+      if (chatHistory.length === 0) {
+        showToast(s.emptyExportToast);
+        return;
+      }
+
+      const lines = [
+        "# Mahakavi Subramania Bharathiyar — Study Notes",
+        `Generated on ${new Date().toLocaleDateString()}`,
+        ""
+      ];
+
+      chatHistory.forEach((entry) => {
+        if (entry.role === "user") {
+          lines.push(`## Inquiry: ${entry.text}`, "");
+        } else {
+          lines.push(entry.text, "", "---", "");
+        }
+      });
+
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Mahakavi_Bharathi_Study_Notes.md";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(s.exportedToast);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedTheme = localStorage.getItem("bharathi-theme");
+      if (savedTheme === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+      applyMenuLanguage();
+    });
+  </script>
+</body>
+</html>
